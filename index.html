@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Work Allocation - Firebase</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+
+<body>
+
+  <h2>Work Allocation App</h2>
+
+  <input type="text" id="task" placeholder="Enter task">
+  <button onclick="addTask()">Add Task</button>
+
+  <p id="output"></p>
+
+  <!-- ================= FIREBASE CONNECT ================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    // 🔴 Replace XXXX with your Firebase config details
+    const firebaseConfig = {
+      apiKey: "AIzaSyDYq8ju5ugWEnJae9fK4HnbV6TumFzozD8",
+      authDomain: "dilshan-6e78d.firebaseapp.com",
+      databaseURL: "https://dilshan-6e78d-default-rtdb.firebaseio.com",
+      projectId: "dilshan-6e78d",
+      storageBucket: "dilshan-6e78d.firebasestorage.app,
+      messagingSenderId: "434284439654",
+      appId: "1:434284439654:web:fc0ae26e3bd92b2521a5a7"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+
+    // SAVE DATA (STEP 6)
+    window.saveData = function (data) {
+      set(ref(database, "workData"), data);
+    };
+
+    // LOAD DATA (STEP 7)
+    window.loadData = async function () {
+      const snapshot = await get(ref(database, "workData"));
+      if (snapshot.exists()) {
+        return snapshot.val();
+      }
+      return null;
+    };
+  </script>
+
+  <!-- ================= NORMAL JS ================= -->
+  <script>
+    // STEP 6: Save data when button clicked
+    function addTask() {
+      const taskValue = document.getElementById("task").value;
+
+      saveData({
+        task: taskValue,
+        time: new Date().toString()
+      });
+
+      document.getElementById("output").innerText = "Task saved to Firebase ✅";
+    }
+
+    // STEP 7: Load data when page loads
+    window.onload = async function () {
+      const data = await loadData();
+      if (data) {
+        document.getElementById("task").value = data.task;
+        document.getElementById("output").innerText =
+          "Loaded from Firebase ✔ (" + data.time + ")";
+      }
+    };
+  </script>
+
+</body>
+</html>
